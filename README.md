@@ -21,12 +21,12 @@ Alla förklaringar finns också inne i appen under **👨‍👩‍👧 För vux
 | 🦁 **Plus upp till 20** | Plustal över tiotalet. |
 | 🐘 **Minus upp till 20** | Minustal från tal upp till 20. |
 
-En omgång har **10 tal**.
+En omgång har **10 tal**. Under **👨‍👩‍👧 För vuxna → 🔢 Tal per omgång** kan man välja 5, 10, 15 eller 20.
 
 - Stora sifferknappar direkt på skärmen, så att mobilens tangentbord inte täcker talet.
 - Bilderna står i grupper om fem så att de är lätta att räkna.
 - Man har **två försök** per tal. Efter två fel visas svaret med bilder, och samma tal kommer tillbaka senare i omgången.
-- **Stjärnor:** ⭐⭐⭐ för 9–10 rätt på första försöket, ⭐⭐ för minst 6 och ⭐ för att man spelade klart. Den bästa omgången syns på nivåknappen.
+- **Stjärnor:** räknas på rätt svar på första försöket. ⭐⭐⭐ kräver högst 1 fel per 10 tal (9 av 10, 18 av 20, alla vid 5 tal), ⭐⭐ minst 60 % rätt och ⭐ att man spelade klart. Den bästa omgången syns på nivåknappen.
 - **🎁 Klistermärken:** efter varje omgång får man ett nytt djur eller en ny sak, tills alla 41 är samlade. Albumet har en egen stor knapp på startsidan, och man kommer dit också genom att trycka på klistermärket efter en omgång.
 - Konfetti vid två eller tre stjärnor, ny krona och när dagens mål är nått.
 - Appen följer mobilens mörka läge.
@@ -54,7 +54,7 @@ Framstegen syns som en stapel på startsidan och överst när man övar. När m�
 
 Knappen **👨‍👩‍👧 För vuxna** längst ner på startsidan samlar det som barnet inte behöver:
 
-- välja dagens mål
+- välja dagens mål och antal tal per omgång (5, 10, 15 eller 20)
 - **dag för dag:** staplar för de senaste 14 dagarna med rätt och fel svar, och en lista
 - alla nivåer med stjärnor och hur långt de har kommit mot kronan
 - **Så funkar det:** förklaringar av nivåer, bilder, stjärnor, kronor och mål

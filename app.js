@@ -1,7 +1,7 @@
 'use strict';
 
 /* ---------- Nivåer och frågor (rena funktioner, testas med node) ---------- */
-const APP_VERSION = '15'; // höj tillsammans med CACHE i sw.js
+const APP_VERSION = '16'; // höj tillsammans med CACHE i sw.js
 // Nyheter som visas (och läses upp) en gång efter en uppdatering. say = text för ljudklippet audio/nyhet_<v>.mp3
 const NEWS = [
   { v: 5, items: ['🎯 Ett <b>mål</b> för varje dag', '🔥 Elden visar hur många <b>dagar i rad</b> du klarat målet',
@@ -19,6 +19,8 @@ const NEWS = [
 ];
 function newsFor(seen) { return NEWS.filter((n) => n.v > seen); }
 const ROUND_LEN = 10;
+const ROUND_CHOICES = [5, 10, 15, 20]; // väljs under För vuxna
+function roundLenOf(d) { return ROUND_CHOICES.includes(d && d.roundLen) ? d.roundLen : ROUND_LEN; }
 
 const LEVELS = [
   { id: 'p5', op: '+', max: 5, icon: '🐣', title: 'Plus', sub: 'upp till 5', pics: true, c: 'c1' },
@@ -98,7 +100,7 @@ function buildRound(level, n = ROUND_LEN, rnd = Math.random) {
 }
 
 function starsFor(firstTry, total = ROUND_LEN) {
-  if (firstTry >= total - 1) return 3;
+  if (firstTry >= total - Math.floor(total / 10)) return 3; // 1 fel per 10 tal (5 tal: alla rätt)
   if (firstTry >= total * 0.6) return 2;
   return 1; // en stjärna för att man spelade klart
 }
@@ -272,7 +274,7 @@ function parseBackup(text) {
 
 if (typeof module !== 'undefined') {
   module.exports = { LEVELS, STICKERS, PHRASES, PRAISE, allQuestions, buildRound, starsFor, nextSticker,
-    speakText, clipName, revealText, CROWN_AT, isCrowned, crownDots, harderLevel, todayStr, prevDay, fixGoal, goalProgress,
+    speakText, clipName, revealText, ROUND_CHOICES, roundLenOf, CROWN_AT, isCrowned, crownDots, harderLevel, todayStr, prevDay, fixGoal, goalProgress,
     streakInfo, recordDaily, daySummary, makeBackup, parseBackup, NEWS, newsFor, APP_VERSION };
 }
 
@@ -520,7 +522,8 @@ if (typeof document !== 'undefined') {
   function startGame(level) {
     game = {
       level,
-      queue: buildRound(level),
+      queue: buildRound(level, roundLenOf(data)),
+      total: roundLenOf(data),
       idx: 0,
       firstTry: 0,
       results: [],
@@ -679,7 +682,7 @@ if (typeof document !== 'undefined') {
   }
 
   function finish() {
-    const stars = starsFor(game.firstTry, ROUND_LEN);
+    const stars = starsFor(game.firstTry, game.total);
     const id = game.level.id;
     const newBest = stars > (data.best[id] || 0);
     data.best[id] = Math.max(stars, data.best[id] || 0);
@@ -694,7 +697,7 @@ if (typeof document !== 'undefined') {
     $('#result-stars').innerHTML = [0, 1, 2].map((i) =>
       `<span class="${i < stars ? '' : 'dim'}" style="animation-delay:${i * 0.25}s">⭐</span>`).join('');
     $('#result-title').textContent = newCrown ? '👑 Du kan den här nivån!' : RESULT_TITLES[stars];
-    $('#result-text').textContent = `${game.firstTry} av ${ROUND_LEN} rätt på första försöket`
+    $('#result-text').textContent = `${game.firstTry} av ${game.total} rätt på första försöket`
       + (newBest && stars > 1 ? ' – nytt rekord!' : '');
     const gp = goalProgress(data);
     $('#result-goal').hidden = gp.type === 'off' && !game.crowned;
@@ -797,6 +800,8 @@ if (typeof document !== 'undefined') {
     const g = fixGoal(data.goal);
     $('#goal-seg').innerHTML = [['off', 'Av'], ...GOAL_VALUES.map((v) => [v, String(v)])].map(([v, t]) =>
       `<button data-goal="${v}" class="${(g.type === 'off' ? 'off' : g.value) === v ? 'on' : ''}">${t}</button>`).join('');
+    $('#len-seg').innerHTML = ROUND_CHOICES.map((n) =>
+      `<button data-len="${n}" class="${roundLenOf(data) === n ? 'on' : ''}">${n}</button>`).join('');
 
     const today = todayStr();
     const sk = streakInfo(data);
@@ -839,6 +844,13 @@ if (typeof document !== 'undefined') {
     const b = e.target.closest('[data-goal]');
     if (!b) return;
     data.goal = b.dataset.goal === 'off' ? { type: 'off', value: 0 } : fixGoal({ type: 'right', value: Number(b.dataset.goal) });
+    save(); renderAdult();
+  });
+
+  $('#len-seg').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-len]');
+    if (!b) return;
+    data.roundLen = Number(b.dataset.len);
     save(); renderAdult();
   });
 
