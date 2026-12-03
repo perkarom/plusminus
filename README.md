@@ -31,7 +31,9 @@ En omgång har **10 tal**. Under **👨‍👩‍👧 För vuxna → 🔢 Tal pe
 - Konfetti vid två eller tre stjärnor, ny krona och när dagens mål är nått.
 - Appen följer mobilens mörka läge.
 
-**👑 Krona:** efter 3 omgångar med ⭐⭐⭐ på samma nivå får nivån en krona. Prickarna på nivåknappen (👑 ●●○) visar hur nära kronan barnet är. När kronan kommer föreslår appen en svårare nivå, både i text och uppläst. Det gör den också om man trycker **Spela igen** efter tre stjärnor. Nivåer med krona går att spela, men de räknas inte till dagens mål eller dagar i rad.
+**👑 Krona:** efter 3 omgångar med ⭐⭐⭐ på samma nivå får nivån en krona. Prickarna på nivåknappen (👑 ●●○) visar hur nära kronan barnet är. När kronan kommer föreslår appen en svårare nivå, både i text och uppläst. Det gör den också om man trycker **Spela igen** efter tre stjärnor. Nivåer med krona räknas inte till dagens mål eller dagar i rad.
+
+**🔒 Låsta kronnivåer:** en nivå med 👑 låses (👑🔒) så att barnet går vidare. Trycker barnet på den föreslås en svårare nivå, både i text och uppläst. 🎲 Blandat låses aldrig, eftersom den repeterar nivåerna upp till 10. En nivå låses inte heller om det inte finns någon svårare nivå utan krona. En vuxen kan låsa upp med **Vuxen: lås upp** och en kod på 4 siffror som väljs första gången. Upplåsningen gäller tills man går till startsidan. Koden behövs också för **Börja om från början**. Har man glömt koden trycker man **Glömt koden?** och räknar ut ett svårt gångertal.
 
 ## Uppläsning och ljud
 

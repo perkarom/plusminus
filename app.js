@@ -1,7 +1,7 @@
 'use strict';
 
 /* ---------- Nivåer och frågor (rena funktioner, testas med node) ---------- */
-const APP_VERSION = '17'; // höj tillsammans med CACHE i sw.js
+const APP_VERSION = '18'; // höj tillsammans med CACHE i sw.js
 // Nyheter som visas (och läses upp) en gång efter en uppdatering. say = text för ljudklippet audio/nyhet_<v>.mp3
 const NEWS = [
   { v: 5, items: ['🎯 Ett <b>mål</b> för varje dag', '🔥 Elden visar hur många <b>dagar i rad</b> du klarat målet',
@@ -16,6 +16,8 @@ const NEWS = [
     say: 'Ett nytt djur! En flamingo. Den finns som klistermärke, och ibland när du räknar.' },
   { v: 15, items: ['👑 På varje knapp ser du hur nära <b>kronan</b> du är: <b>●●○</b>. Varje gång du får ⭐⭐⭐ fylls en prick!'],
     say: 'Nu ser du hur nära kronan du är. Varje gång du får tre stjärnor fylls en prick. Tre prickar ger en krona!' },
+  { v: 18, items: ['🔒 Nivåer med 👑 är nu <b>låsta</b>, så att du övar på något svårare. 🎲 <b>Blandat</b> kan du alltid spela.'],
+    say: 'Nivåer med krona är nu låsta, så att du övar på något svårare. Blandat kan du alltid spela.' },
 ];
 function newsFor(seen) { return NEWS.filter((n) => n.v > seen); }
 const ROUND_LEN = 10;
@@ -135,6 +137,7 @@ const PHRASES = {
   upplasning: 'Nu läser jag upp talen.',
   mal: 'Hurra! Dagens mål är klart!',
   krona: 'Du kan redan det här! Vill du prova något svårare?',
+  last: 'Den här kan du redan! Den är låst, så att du övar på något svårare. Vill du prova?',
   nyhet: 'Det finns något nytt i appen!',
   svarare: 'Jättebra! Vill du prova något svårare?',
 };
@@ -142,6 +145,11 @@ const PHRASES = {
 /* ---------- Kronor: en nivå man kan ---------- */
 const CROWN_AT = 3; // antal omgångar med 3 stjärnor
 function isCrowned(d, id) { return ((d.perfect && d.perfect[id]) || 0) >= CROWN_AT; }
+// 👑-nivåer låses (så att barnet går vidare), utom Blandat som är repetitionen och nivåer utan svårare alternativ
+const NEVER_LOCK = ['x10'];
+function isLockedLevel(d, id, unlocked) {
+  return isCrowned(d, id) && !NEVER_LOCK.includes(id) && !(unlocked && unlocked.has(id)) && !!harderLevel(d, id);
+}
 // Prickar mot kronan, t.ex. "●●○" (tom sträng när nivån redan har krona)
 function crownDots(d, id) {
   if (isCrowned(d, id)) return '';
@@ -297,7 +305,7 @@ function parseBackup(text) {
 
 if (typeof module !== 'undefined') {
   module.exports = { LEVELS, STICKERS, PHRASES, PRAISE, allQuestions, buildRound, starsFor, nextSticker,
-    speakText, clipName, revealText, ROUND_CHOICES, roundLenOf, addRound, roundText, cleanRounds, CROWN_AT, isCrowned, crownDots, harderLevel, todayStr, prevDay, fixGoal, goalProgress,
+    speakText, clipName, revealText, ROUND_CHOICES, roundLenOf, addRound, roundText, cleanRounds, CROWN_AT, isCrowned, isLockedLevel, crownDots, harderLevel, todayStr, prevDay, fixGoal, goalProgress,
     streakInfo, recordDaily, daySummary, makeBackup, parseBackup, NEWS, newsFor, APP_VERSION };
 }
 
@@ -307,6 +315,7 @@ if (typeof document !== 'undefined') {
   const $$ = (s) => document.querySelectorAll(s);
 
   let pendingReload = false; // ny version kom under en omgång eller medan en ruta var öppen
+  let unlocked = new Set(); // 👑-nivåer som en vuxen låst upp, gäller tills man går till startsidan
   const STORE = 'julias-plusminus-v1';
   let data;
   try { data = JSON.parse(localStorage.getItem(STORE)); } catch (e) { data = null; }
@@ -452,7 +461,7 @@ if (typeof document !== 'undefined') {
     // Ny version kom under en omgång: ladda om när den är klar
     if (pendingReload && name !== 'play' && name !== 'result') { location.reload(); return; }
     $$('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
-    if (name === 'home') renderHome();
+    if (name === 'home') { unlocked = new Set(); renderHome(); }
     if (name === 'album') renderAlbum();
     if (name === 'adult') renderAdult();
     window.scrollTo(0, 0);
@@ -481,8 +490,8 @@ if (typeof document !== 'undefined') {
     $('#goal-text').textContent = gp.short;
     $('#goal-fill').style.width = gp.frac * 100 + '%';
     $('#levels').innerHTML = LEVELS.map((l) => `
-      <button class="level ${l.c}${isCrowned(data, l.id) ? ' crowned' : ''}" data-level="${l.id}">
-        ${isCrowned(data, l.id) ? '<span class="l-crown">👑</span>' : ''}
+      <button class="level ${l.c}${isCrowned(data, l.id) ? ' crowned' : ''}${isLockedLevel(data, l.id, unlocked) ? ' locked' : ''}" data-level="${l.id}">
+        ${isCrowned(data, l.id) ? `<span class="l-crown">👑${isLockedLevel(data, l.id, unlocked) ? '🔒' : ''}</span>` : ''}
         <span class="l-icon">${l.icon}</span>
         <span class="l-title">${l.title}</span>
         <span class="l-sub">${l.sub}</span>
@@ -499,6 +508,7 @@ if (typeof document !== 'undefined') {
   });
   // Nivå med krona (eller alla rätt när man trycker Spela igen): föreslå en svårare nivå
   function playOrSuggest(lvl, perfect) {
+    if (isLockedLevel(data, lvl.id, unlocked)) return lockedModal(lvl);
     const crowned = isCrowned(data, lvl.id);
     const harder = (crowned || perfect) && harderLevel(data, lvl.id);
     if (!harder) return startGame(lvl);
@@ -511,6 +521,62 @@ if (typeof document !== 'undefined') {
       onYes: () => startGame(harder), onNo: () => startGame(lvl),
     });
     if (data.speak) say(crowned ? 'krona' : 'svarare', crowned ? PHRASES.krona : PHRASES.svarare, 0.2, true);
+  }
+  function lockedModal(lvl) {
+    const harder = harderLevel(data, lvl.id);
+    openModal({
+      icon: '👑', title: 'Du kan redan det här!',
+      html: `Den är <b>låst</b> 🔒 så att du övar på något svårare. Vill du prova <b>${harder.icon} ${harder.title} ${harder.sub}</b>?`,
+      yes: `Ja! ${harder.icon}`, no: 'Vuxen: lås upp',
+      onYes: () => startGame(harder),
+      onNo: () => askPin(() => { unlocked.add(lvl.id); startGame(lvl); }),
+    });
+    if (data.speak) say('last', PHRASES.last, 0.2, true);
+  }
+
+  /* Kod för vuxna: låser upp 👑-nivåer och skyddar Börja om */
+  function pinModal({ icon, title, text, yes, onOk, onCancel, extra }) {
+    openModal({
+      icon, title, yes, no: 'Avbryt',
+      html: text + '<input id="pin-input" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">' + (extra || ''),
+      onYes: () => onOk(($('#pin-input') || {}).value || ''), onNo: onCancel,
+    });
+    const inp = $('#pin-input');
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') closeModal(true); });
+    setTimeout(() => inp.focus(), 50);
+  }
+  function askPin(onOk, onCancel) {
+    stopVoice();
+    if (!data.pin) {
+      return pinModal({
+        icon: '🔐', title: 'Välj en kod för vuxna', yes: 'Spara', onCancel,
+        text: 'Skriv 4 siffror. Koden behövs för att låsa upp 👑-nivåer och för Börja om.',
+        onOk: (v) => {
+          if (!/^\d{4}$/.test(v)) return askPin(onOk, onCancel);
+          data.pin = v; save(); onOk();
+        },
+      });
+    }
+    pinModal({
+      icon: '🔐', title: 'Kod för vuxna', yes: 'OK', text: 'Skriv koden.', onCancel,
+      extra: '<button type="button" id="pin-forgot" class="link-btn">Glömt koden?</button>',
+      onOk: (v) => (v === data.pin ? onOk() : pinWrong(onOk, onCancel)),
+    });
+    $('#pin-forgot').addEventListener('click', () => { $('#modal').hidden = true; modalCb = {}; forgotPin(onOk, onCancel); });
+  }
+  function pinWrong(onOk, onCancel) {
+    openModal({ icon: '🙅', title: 'Fel kod', html: 'Försök igen.', yes: 'OK', onYes: () => askPin(onOk, onCancel) });
+  }
+  function forgotPin(onOk, onCancel) {
+    const x = 13 + Math.floor(Math.random() * 37), y = 13 + Math.floor(Math.random() * 37);
+    pinModal({
+      icon: '🧮', title: 'Glömt koden?', yes: 'OK', onCancel,
+      text: `Svara rätt så tas koden bort och du kan välja en ny.<br><b>${x} × ${y} = ?</b>`,
+      onOk: (v) => {
+        if (Number(v) !== x * y) return pinWrong(onOk, onCancel);
+        delete data.pin; save(); askPin(onOk, onCancel);
+      },
+    });
   }
   $('#sound-toggle').addEventListener('click', () => { data.sound = !data.sound; save(); renderHome(); });
 
@@ -929,11 +995,11 @@ if (typeof document !== 'undefined') {
       return n ? `<div class="got">${s}${n > 1 ? `<small>×${n}</small>` : ''}</div>` : '<div class="no">?</div>';
     }).join('');
   }
-  $('#reset').addEventListener('click', () => {
+  $('#reset').addEventListener('click', () => askPin(() => {
     if (!confirm('Vill du ta bort alla stjärnor, klistermärken, kronor och dag-för-dag?')) return;
     Object.assign(data, { best: {}, stickers: {}, perfect: {}, days: {}, daily: null, goalDays: [], streakDays: [], bestStreak: 0 });
     save(); renderAdult();
-  });
+  }));
 
   /* Konfetti */
   function confetti() {

@@ -340,3 +340,9 @@ button.sticker-big { background: none; display: block; margin: 0 auto; }
 .toast { visibility: hidden; transition: transform .35s cubic-bezier(.2,1.4,.4,1), visibility 0s .35s; }
 .toast.show { visibility: visible; transition: transform .35s cubic-bezier(.2,1.4,.4,1), visibility 0s; }
 .day-rounds .r-what { color: var(--ink); text-align: left; }
+
+/* Låsta 👑-nivåer och kod för vuxna */
+.level.locked { opacity: .6; }
+.pin-input { width: 100%; max-width: 180px; margin: 10px auto 0; display: block; font: inherit; font-size: 1.8rem; font-weight: 900;
+  text-align: center; letter-spacing: .4em; padding: 8px; border-radius: 14px; border: 2px solid var(--main); background: var(--bg); color: var(--ink); }
+.link-btn { background: none; border: 0; color: var(--muted); text-decoration: underline; font: inherit; font-size: .9rem; margin-top: 8px; cursor: pointer; }
