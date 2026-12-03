@@ -55,7 +55,7 @@ Framstegen syns som en stapel på startsidan och överst när man övar. När m�
 Knappen **👨‍👩‍👧 För vuxna** längst ner på startsidan samlar det som barnet inte behöver:
 
 - välja dagens mål och antal tal per omgång (5, 10, 15 eller 20)
-- **dag för dag:** staplar för de senaste 14 dagarna med rätt och fel svar, och en lista
+- **dag för dag:** staplar för de senaste 14 dagarna med rätt och fel svar, och en lista där varje dag visar vilka nivåer som körts, med rätt på första försöket och stjärnor (t.ex. 🐰 Plus upp till 10 · 9/10 ⭐⭐⭐)
 - alla nivåer med stjärnor och hur långt de har kommit mot kronan
 - **Så funkar det:** förklaringar av nivåer, bilder, stjärnor, kronor och mål
 - spara och hämta allt som fil, och börja om

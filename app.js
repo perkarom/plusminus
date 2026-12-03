@@ -1,7 +1,7 @@
 'use strict';
 
 /* ---------- Nivåer och frågor (rena funktioner, testas med node) ---------- */
-const APP_VERSION = '16'; // höj tillsammans med CACHE i sw.js
+const APP_VERSION = '17'; // höj tillsammans med CACHE i sw.js
 // Nyheter som visas (och läses upp) en gång efter en uppdatering. say = text för ljudklippet audio/nyhet_<v>.mp3
 const NEWS = [
   { v: 5, items: ['🎯 Ett <b>mål</b> för varje dag', '🔥 Elden visar hur många <b>dagar i rad</b> du klarat målet',
@@ -198,6 +198,26 @@ function streakInfo(p, date = todayStr()) {
   while (set.has(d)) { count++; d = prevDay(d); }
   return { count, todayDone, best: Math.max(p.bestStreak || 0, count) };
 }
+// Avslutade omgångar per dag (för vuxna): nivå, rätt på första försöket, antal tal, stjärnor
+const ROUNDS_PER_DAY = 40;
+function cleanRounds(g) {
+  if (!Array.isArray(g)) return null;
+  const ids = new Set(LEVELS.map((l) => l.id));
+  const num = (x) => (Number.isFinite(+x) && +x > 0 ? Math.floor(+x) : 0);
+  const out = g.filter((x) => x && ids.has(x.l)).slice(-ROUNDS_PER_DAY)
+    .map((x) => ({ l: x.l, c: num(x.c), n: num(x.n), s: Math.min(3, num(x.s)) }));
+  return out.length ? out : null;
+}
+function addRound(p, round, date = todayStr()) {
+  p.days = p.days || {};
+  const day = p.days[date] || (p.days[date] = { r: 0, w: 0, ms: 0 });
+  day.g = (day.g || []).concat(round).slice(-ROUNDS_PER_DAY);
+  return day;
+}
+function roundText(x) {
+  const l = LEVELS.find((v) => v.id === x.l);
+  return { what: l ? `${l.icon} ${l.title} ${l.sub}` : '?', res: `${x.c}/${x.n}` + (x.s ? ' ' + '⭐'.repeat(x.s) : '') };
+}
 function trimDays(days) {
   const keys = Object.keys(days).sort();
   keys.slice(0, Math.max(0, keys.length - DAYS_KEEP)).forEach((k) => delete days[k]);
@@ -262,7 +282,10 @@ function parseBackup(text) {
   const days = {};
   if (b.days && typeof b.days === 'object') {
     for (const [k, v] of Object.entries(b.days)) {
-      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v === 'object') days[k] = { r: num(v.r), w: num(v.w), ms: num(v.ms) };
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !v || typeof v !== 'object') continue;
+      days[k] = { r: num(v.r), w: num(v.w), ms: num(v.ms) };
+      const g = cleanRounds(v.g);
+      if (g) days[k].g = g;
     }
   }
   const dates = (a) => (Array.isArray(a) ? a.filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)).slice(-400) : []);
@@ -274,7 +297,7 @@ function parseBackup(text) {
 
 if (typeof module !== 'undefined') {
   module.exports = { LEVELS, STICKERS, PHRASES, PRAISE, allQuestions, buildRound, starsFor, nextSticker,
-    speakText, clipName, revealText, ROUND_CHOICES, roundLenOf, CROWN_AT, isCrowned, crownDots, harderLevel, todayStr, prevDay, fixGoal, goalProgress,
+    speakText, clipName, revealText, ROUND_CHOICES, roundLenOf, addRound, roundText, cleanRounds, CROWN_AT, isCrowned, crownDots, harderLevel, todayStr, prevDay, fixGoal, goalProgress,
     streakInfo, recordDaily, daySummary, makeBackup, parseBackup, NEWS, newsFor, APP_VERSION };
 }
 
@@ -692,6 +715,7 @@ if (typeof document !== 'undefined') {
     const st = nextSticker(data.stickers);
     const isNew = !data.stickers[st];
     data.stickers[st] = (data.stickers[st] || 0) + 1;
+    addRound(data, { l: id, c: game.firstTry, n: game.total, s: stars });
     save();
 
     $('#result-stars').innerHTML = [0, 1, 2].map((i) =>
@@ -831,7 +855,12 @@ if (typeof document !== 'undefined') {
     $('#days-chart').hidden = !any;
     $('#days-list').innerHTML = days.filter((d) => d.r + d.w > 0).reverse().map((d) => {
       const pct = Math.round(d.r / (d.r + d.w) * 100);
-      return `<li><b>${dayLabel(d.date, today)}</b><span>${d.r} rätt · ${d.w} fel · ${pct} % · ${mins(d.ms)}${d.goal ? ' ✅' : ''}</span></li>`;
+      const rounds = ((data.days[d.date] || {}).g || []).map((x) => {
+        const t = roundText(x);
+        return `<li><span class="r-what">${t.what}</span><span class="r-res">${t.res}</span></li>`;
+      }).join('');
+      return `<li><div class="day-row"><b>${dayLabel(d.date, today)}</b><span>${d.r} rätt · ${d.w} fel · ${pct} % · ${mins(d.ms)}${d.goal ? ' ✅' : ''}</span></div>` +
+        (rounds ? `<ul class="day-rounds">${rounds}</ul>` : '') + '</li>';
     }).join('');
     $('#level-list').innerHTML = LEVELS.map((l) => {
       const n = data.perfect[l.id] || 0;
