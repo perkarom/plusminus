@@ -33,7 +33,7 @@ En omgång har **10 tal**. Under **👨‍👩‍👧 För vuxna → 🔢 Tal pe
 
 **👑 Krona:** efter 3 omgångar med ⭐⭐⭐ på samma nivå får nivån en krona. Prickarna på nivåknappen (👑 ●●○) visar hur nära kronan barnet är. När kronan kommer föreslår appen en svårare nivå, både i text och uppläst. Det gör den också om man trycker **Spela igen** efter tre stjärnor. Nivåer med krona räknas inte till dagens mål eller dagar i rad.
 
-**🔒 Låsta kronnivåer:** en nivå med 👑 låses (👑🔒) så att barnet går vidare. Trycker barnet på den föreslås en svårare nivå, både i text och uppläst. 🎲 Blandat låses aldrig, eftersom den repeterar nivåerna upp till 10. En nivå låses inte heller om det inte finns någon svårare nivå utan krona. En vuxen kan låsa upp med **Vuxen: lås upp** och en kod på 4 siffror som väljs första gången. Upplåsningen gäller tills man går till startsidan. Koden behövs också för **Börja om från början**. Har man glömt koden trycker man **Glömt koden?** och räknar ut ett svårt gångertal.
+**🔒 Låsta kronnivåer:** en nivå med 👑 låses (👑🔒) så att barnet går vidare. Trycker barnet på den föreslås en svårare nivå, både i text och uppläst. 🎲 Blandat låses aldrig, eftersom den repeterar nivåerna upp till 10. En nivå låses inte heller om det inte finns någon svårare nivå utan krona. En vuxen kan låsa upp med **Vuxen: lås upp** och en kod på 4 siffror. Koden väljs eller byts med **🔐 Kod för vuxna** längst ner i För vuxna, eller första gången man låser upp. Upplåsningen gäller tills man går till startsidan. Koden behövs också för **Börja om från början**. Har man glömt koden trycker man **Glömt koden?** och räknar ut ett svårt gångertal.
 
 ## Uppläsning och ljud
 
@@ -60,7 +60,7 @@ Knappen **👨‍👩‍👧 För vuxna** längst ner på startsidan samlar det 
 - **dag för dag:** staplar för de senaste 14 dagarna med rätt och fel svar, och en lista där varje dag visar vilka nivåer som körts, med rätt på första försöket och stjärnor (t.ex. 🐰 Plus upp till 10 · 9/10 ⭐⭐⭐)
 - alla nivåer med stjärnor och hur långt de har kommit mot kronan
 - **Så funkar det:** förklaringar av nivåer, bilder, stjärnor, kronor och mål
-- spara och hämta allt som fil, och börja om
+- spara och hämta allt som fil, välja eller byta kod för vuxna, och börja om
 
 ## Installera på mobilen
 

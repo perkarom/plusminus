@@ -1,7 +1,7 @@
 'use strict';
 
 /* ---------- Nivåer och frågor (rena funktioner, testas med node) ---------- */
-const APP_VERSION = '18'; // höj tillsammans med CACHE i sw.js
+const APP_VERSION = '19'; // höj tillsammans med CACHE i sw.js
 // Nyheter som visas (och läses upp) en gång efter en uppdatering. say = text för ljudklippet audio/nyhet_<v>.mp3
 const NEWS = [
   { v: 5, items: ['🎯 Ett <b>mål</b> för varje dag', '🔥 Elden visar hur många <b>dagar i rad</b> du klarat målet',
@@ -890,6 +890,7 @@ if (typeof document !== 'undefined') {
     const g = fixGoal(data.goal);
     $('#goal-seg').innerHTML = [['off', 'Av'], ...GOAL_VALUES.map((v) => [v, String(v)])].map(([v, t]) =>
       `<button data-goal="${v}" class="${(g.type === 'off' ? 'off' : g.value) === v ? 'on' : ''}">${t}</button>`).join('');
+    $('#pin-set').textContent = data.pin ? '🔐 Byt kod för vuxna' : '🔐 Välj kod för vuxna';
     $('#len-seg').innerHTML = ROUND_CHOICES.map((n) =>
       `<button data-len="${n}" class="${roundLenOf(data) === n ? 'on' : ''}">${n}</button>`).join('');
 
@@ -995,6 +996,18 @@ if (typeof document !== 'undefined') {
       return n ? `<div class="got">${s}${n > 1 ? `<small>×${n}</small>` : ''}</div>` : '<div class="no">?</div>';
     }).join('');
   }
+  $('#pin-set').addEventListener('click', () => {
+    const done = () => {
+      $('#pin-set').textContent = '🔐 Byt kod för vuxna';
+      openModal({ icon: '✅', title: 'Koden är sparad', html: 'Den behövs för att låsa upp 👑-nivåer och för Börja om.', yes: 'OK' });
+    };
+    if (!data.pin) return askPin(done);
+    askPin(() => {
+      const old = data.pin;
+      delete data.pin;
+      askPin(done, () => { data.pin = old; save(); });
+    });
+  });
   $('#reset').addEventListener('click', () => askPin(() => {
     if (!confirm('Vill du ta bort alla stjärnor, klistermärken, kronor och dag-för-dag?')) return;
     Object.assign(data, { best: {}, stickers: {}, perfect: {}, days: {}, daily: null, goalDays: [], streakDays: [], bestStreak: 0 });

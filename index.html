@@ -120,7 +120,7 @@
         <p>Vid fel svar får man försöka en gång till och bilderna visas. Vid andra felet visas svaret, och samma tal kommer tillbaka senare i omgången.</p></details>
       <details><summary>Stjärnor, klistermärken och kronor</summary>
         <p>En omgång är 10 tal utan tidspress (5, 15 eller 20 väljs under <b>🔢 Tal per omgång</b>). Stjärnorna räknas på rätt svar på första försöket: med 10 tal ger 9–10 ⭐⭐⭐, 6–8 ⭐⭐ och annars ⭐. ⭐⭐⭐ kräver högst 1 fel per 10 tal, så vid 5 tal måste alla vara rätt. Varje omgång ger ett klistermärke till albumet (41 st).</p>
-        <p><b>👑 Krona:</b> efter 3 omgångar med tre stjärnor på samma nivå får nivån en krona. Prickarna på nivåknappen (👑 ●●○) visar hur många av de 3 som är klara. Då kan barnet den, och appen föreslår en svårare nivå. Får man tre stjärnor och trycker <b>Spela igen</b> föreslås också en svårare nivå. Nivåer med krona räknas inte till dagens mål eller dagar i rad.</p><p><b>🔒 Låst:</b> en nivå med 👑 låses så att barnet går vidare till en svårare. 🎲 Blandat låses aldrig, och inte heller en nivå där det inte finns någon svårare utan krona. Tryck på en låst nivå och välj <b>Vuxen: lås upp</b>. Första gången väljer du en kod med 4 siffror. Koden behövs också för <b>Börja om</b>. Upplåsningen gäller tills man går till startsidan. Glömt koden? Tryck <b>Glömt koden?</b> och räkna ut ett svårt tal.</p></details>
+        <p><b>👑 Krona:</b> efter 3 omgångar med tre stjärnor på samma nivå får nivån en krona. Prickarna på nivåknappen (👑 ●●○) visar hur många av de 3 som är klara. Då kan barnet den, och appen föreslår en svårare nivå. Får man tre stjärnor och trycker <b>Spela igen</b> föreslås också en svårare nivå. Nivåer med krona räknas inte till dagens mål eller dagar i rad.</p><p><b>🔒 Låst:</b> en nivå med 👑 låses så att barnet går vidare till en svårare. 🎲 Blandat låses aldrig, och inte heller en nivå där det inte finns någon svårare utan krona. Välj eller byt koden (4 siffror) med <b>🔐 Kod för vuxna</b> längst ner här. Tryck sedan på en låst nivå och välj <b>Vuxen: lås upp</b>. Finns ingen kod än får du välja en då. Koden behövs också för <b>Börja om</b>. Upplåsningen gäller tills man går till startsidan. Glömt koden? Tryck <b>Glömt koden?</b> och räkna ut ett svårt tal.</p></details>
       <details><summary>Dagens mål och dagar i rad</summary>
         <p>Målet är ett antal rätt svar per dag (förvalt 20, ungefär två omgångar). När målet nås kommer konfetti. 🔥 på startsidan visar hur många dagar i rad målet är nått. Sviten finns kvar hela dagen tills dagens mål är klart. Utan mål räcker ett rätt svar om dagen. Under <b>📅 Dag för dag</b> står vilka nivåer som körts varje dag, med rätt på första försöket och stjärnor. Bara omgångar som körts klart syns.</p></details>
       <details><summary>Uppläsning och uppdateringar</summary>
@@ -134,6 +134,7 @@
       <input id="backup-file" type="file" accept=".json,application/json" hidden>
     </div>
     <p class="hint small">Spara innan du tar bort appen eller byter telefon. På iPhone raderas allt när appen tas bort från hemskärmen.</p>
+    <button id="pin-set" class="small-btn">🔐 Välj kod för vuxna</button>
     <button id="reset" class="small-btn danger">Börja om från början</button>
   </section>
 
